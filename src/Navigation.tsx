@@ -6,6 +6,7 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
 } from "./components/ui/navigation-menu";
+import { Input } from "./components/ui/input";
 
 export default function Navigation() {
   return (
@@ -65,7 +66,7 @@ export default function Navigation() {
         <MountainIcon className="h-6 w-6" />
         <span className="font-medium text-md">&nbsp;CV Editor</span>
       </Link>
-      <NavigationMenu className="hidden lg:flex">
+      <NavigationMenu className="hidden gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
         <NavigationMenuList>
           <NavigationMenuLink asChild>
             <Link
@@ -114,6 +115,14 @@ export default function Navigation() {
           </NavigationMenuLink>
         </NavigationMenuList>
       </NavigationMenu>
+      <div className="relative ml-auto flex-1 md:grow-0">
+        <div className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+        <Input
+          type="search"
+          placeholder="Search..."
+          className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[336px]"
+        />
+      </div>
     </header>
   );
 }
