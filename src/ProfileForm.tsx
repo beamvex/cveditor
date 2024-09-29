@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "./components/ui/label";
 import React, { useState } from "react";
-import { CVFormData } from "./interface";
+import { CVFormData, CVFormDataSections } from "./interface";
 
 const initData: CVFormData = {
   name: "",
@@ -37,7 +37,7 @@ export function ProfileForm() {
     const { name, value } = e.target;
 
     if (sectionIndex !== undefined && sectionName && fieldName) {
-      const updatedSection = [...formData[sectionName as keyof CVFormData]];
+      const updatedSection = [...formData[sectionName as keyof CVFormDataSections]];
       updatedSection[sectionIndex] = {
         ...updatedSection[sectionIndex],
         [fieldName]: value,
@@ -55,14 +55,14 @@ export function ProfileForm() {
     }
   };
 
-  const addSection = (sectionName: keyof CVFormData, emptyObj: any) => {
+  const addSection = (sectionName: keyof CVFormDataSections, emptyObj: any) => {
     setFormData((prevData) => ({
       ...prevData,
       [sectionName]: [...prevData[sectionName], emptyObj],
     }));
   };
 
-  const removeSection = (sectionName: keyof CVFormData, index: number) => {
+  const removeSection = (sectionName: keyof CVFormDataSections, index: number) => {
     const updatedSection = formData[sectionName].filter((_, i) => i !== index);
     setFormData((prevData) => ({
       ...prevData,
@@ -244,7 +244,7 @@ export function ProfileForm() {
       ].map(({ label, sectionName, fields, emptyObj }) => (
         <div className="mb-6" key={sectionName}>
           <h2 className="text-xl font-semibold mb-4">{label}</h2>
-          {formData[sectionName as keyof CVFormData].map(
+          {formData[sectionName as keyof CVFormDataSections].map(
             (item: any, index: number) => (
               <div key={index} className="mb-4 border p-4">
                 {fields.map(({ label, field }) => (
@@ -253,7 +253,7 @@ export function ProfileForm() {
                     <Input
                       value={item[field]}
                       onChange={(e) =>
-                        handleInputChange(e, index, sectionName, field)
+                        handleInputChange(e, index, sectionName as keyof CVFormDataSections, field)
                       }
                       placeholder={label}
                     />
@@ -261,7 +261,7 @@ export function ProfileForm() {
                 ))}
                 <Button
                   variant="destructive"
-                  onClick={() => removeSection(sectionName, index)}
+                  onClick={() => removeSection(sectionName as keyof CVFormDataSections, index)}
                 >
                   Remove {label}
                 </Button>
@@ -270,7 +270,7 @@ export function ProfileForm() {
           )}
           <Button
             variant="outline"
-            onClick={() => addSection(sectionName, emptyObj)}
+            onClick={() => addSection(sectionName as keyof CVFormDataSections, emptyObj)}
           >
             Add {label}
           </Button>

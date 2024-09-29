@@ -1,10 +1,4 @@
-export interface CVFormData {
-  name: string;
-  title: string;
-  email: string;
-  phone: string;
-  summary: string;
-  skills: string;
+export interface CVFormDataSections {
   experience: Experience[];
   education: Education[];
   certifications: Certification[];
@@ -12,6 +6,15 @@ export interface CVFormData {
   volunteerWork: VolunteerWork[];
   publications: Publication[];
   references: Reference[];
+}
+
+export interface CVFormData extends CVFormDataSections {
+  name: string;
+  title: string;
+  email: string;
+  phone: string;
+  summary: string;
+  skills: string;
 }
 
 export interface Experience {
