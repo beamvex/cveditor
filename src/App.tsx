@@ -1,6 +1,5 @@
 import "./App.css";
-import { Button } from "./components/ui/button";
-import { MainDash } from "./MainDash";
+import { CVForm } from "./CVForm";
 import Navigation from "./Navigation";
 
 function App() {
@@ -8,7 +7,7 @@ function App() {
     <>
       <Navigation />
 
-      <MainDash />
+      <CVForm />
     </>
   );
 }

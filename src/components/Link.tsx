@@ -3,7 +3,8 @@ import { PropsWithChildren } from "react";
 export interface LinkProps {
   href: string;
   className?: string;
-  prefetch: boolean;
+  prefetch?: boolean;
+  key?: string | number;
 }
 
 function Link(props: PropsWithChildren<LinkProps>) {
