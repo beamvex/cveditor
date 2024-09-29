@@ -1,189 +1,286 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm } from "react-hook-form";
-import { z } from "zod";
 
-import { cn } from "@/lib/utils";
-import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import Link from "./components/Link";
+import { Label } from "./components/ui/label";
+import React, { useState } from "react";
+import { CVFormData } from "./interface";
 
-const profileFormSchema = z.object({
-  username: z
-    .string()
-    .min(2, {
-      message: "Username must be at least 2 characters.",
-    })
-    .max(30, {
-      message: "Username must not be longer than 30 characters.",
-    }),
-  email: z
-    .string({
-      required_error: "Please select an email to display.",
-    })
-    .email(),
-  bio: z.string().max(160).min(4),
-  urls: z
-    .array(
-      z.object({
-        value: z.string().url({ message: "Please enter a valid URL." }),
-      })
-    )
-    .optional(),
-});
-
-type ProfileFormValues = z.infer<typeof profileFormSchema>;
-
-// This can come from your database or API.
-const defaultValues: Partial<ProfileFormValues> = {
-  bio: "I own a computer.",
-  urls: [
-    { value: "https://shadcn.com" },
-    { value: "http://twitter.com/shadcn" },
+const initData: CVFormData = {
+  name: "",
+  title: "",
+  email: "",
+  phone: "",
+  summary: "",
+  skills: "",
+  experience: [{ company: "", role: "", description: "", from: "", to: "" }],
+  education: [{ institution: "", degree: "", from: "", to: "" }],
+  certifications: [{ title: "", issuer: "", date: "" }],
+  languages: [{ name: "", proficiency: "" }],
+  volunteerWork: [
+    { organization: "", role: "", description: "", from: "", to: "" },
   ],
+  publications: [{ title: "", description: "", date: "" }],
+  references: [{ name: "", relationship: "", email: "", phone: "" }],
 };
 
 export function ProfileForm() {
-  const form = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileFormSchema),
-    defaultValues,
-    mode: "onChange",
-  });
+  const [formData, setFormData] = useState(initData);
 
-  const { fields, append } = useFieldArray({
-    name: "urls",
-    control: form.control,
-  });
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    sectionIndex?: number,
+    sectionName?: keyof CVFormData,
+    fieldName?: string
+  ) => {
+    const { name, value } = e.target;
 
-  function onSubmit(data: ProfileFormValues) {
-    toast({
-      title: "You submitted the following values:",
-      description: (
-        <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-          <code className="text-white">{JSON.stringify(data, null, 2)}</code>
-        </pre>
-      ),
-    });
-  }
+    if (sectionIndex !== undefined && sectionName && fieldName) {
+      const updatedSection = [...formData[sectionName as keyof CVFormData]];
+      updatedSection[sectionIndex] = {
+        ...updatedSection[sectionIndex],
+        [fieldName]: value,
+      };
+
+      setFormData((prevData) => ({
+        ...prevData,
+        [sectionName]: updatedSection,
+      }));
+    } else {
+      setFormData((prevData) => ({
+        ...prevData,
+        [name]: value,
+      }));
+    }
+  };
+
+  const addSection = (sectionName: keyof CVFormData, emptyObj: any) => {
+    setFormData((prevData) => ({
+      ...prevData,
+      [sectionName]: [...prevData[sectionName], emptyObj],
+    }));
+  };
+
+  const removeSection = (sectionName: keyof CVFormData, index: number) => {
+    const updatedSection = formData[sectionName].filter((_, i) => i !== index);
+    setFormData((prevData) => ({
+      ...prevData,
+      [sectionName]: updatedSection,
+    }));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log("Form data:", formData);
+  };
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        <FormField
-          control={form.control}
-          name="username"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Username</FormLabel>
-              <FormControl>
-                <Input placeholder="shadcn" {...field} />
-              </FormControl>
-              <FormDescription>
-                This is your public display name. It can be your real name or a
-                pseudonym. You can only change this once every 30 days.
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
+    <form className="space-y-8">
+      {/* Personal Information */}
+      <div className="mb-6">
+        <h2 className="text-xl font-semibold mb-4">Personal Information</h2>
+        <div className="mb-4">
+          <Label htmlFor="name">Full Name</Label>
+          <Input
+            id="name"
+            name="name"
+            value={formData.name}
+            onChange={handleInputChange}
+            placeholder="John Doe"
+          />
+        </div>
+        <div className="mb-4">
+          <Label htmlFor="title">Job Title</Label>
+          <Input
+            id="title"
+            name="title"
+            value={formData.title}
+            onChange={handleInputChange}
+            placeholder="Software Engineer"
+          />
+        </div>
+        <div className="mb-4">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            name="email"
+            value={formData.email}
+            onChange={handleInputChange}
+            placeholder="johndoe@example.com"
+          />
+        </div>
+        <div className="mb-4">
+          <Label htmlFor="phone">Phone</Label>
+          <Input
+            id="phone"
+            name="phone"
+            value={formData.phone}
+            onChange={handleInputChange}
+            placeholder="+123456789"
+          />
+        </div>
+      </div>
+
+      {/* Professional Summary */}
+      <div className="mb-6">
+        <h2 className="text-xl font-semibold mb-4">Professional Summary</h2>
+        <div className="mb-4">
+          <Label htmlFor="summary">Summary</Label>
+          <Textarea
+            id="summary"
+            name="summary"
+            value={formData.summary}
+            onChange={handleInputChange}
+            placeholder="Briefly describe your professional background"
+          />
+        </div>
+      </div>
+
+      {/* Skills */}
+      <div className="mb-6">
+        <h2 className="text-xl font-semibold mb-4">Technical Skills</h2>
+        <div className="mb-4">
+          <Label htmlFor="skills">Skills</Label>
+          <Textarea
+            id="skills"
+            name="skills"
+            value={formData.skills}
+            onChange={handleInputChange}
+            placeholder="List your technical skills separated by commas"
+          />
+        </div>
+      </div>
+
+      {/* Dynamic Sections: Experience, Education, etc */}
+      {[
+        {
+          label: "Professional Experience",
+          sectionName: "experience",
+          fields: [
+            { label: "Company", field: "company" },
+            { label: "Role", field: "role" },
+            { label: "Description", field: "description" },
+            { label: "From", field: "from" },
+            { label: "To", field: "to" },
+          ],
+          emptyObj: {
+            company: "",
+            role: "",
+            description: "",
+            from: "",
+            to: "",
+          },
+        },
+        {
+          label: "Education",
+          sectionName: "education",
+          fields: [
+            { label: "Institution", field: "institution" },
+            { label: "Degree", field: "degree" },
+            { label: "From", field: "from" },
+            { label: "To", field: "to" },
+          ],
+          emptyObj: { institution: "", degree: "", from: "", to: "" },
+        },
+        {
+          label: "Certifications and Awards",
+          sectionName: "certifications",
+          fields: [
+            { label: "Title", field: "title" },
+            { label: "Issuer", field: "issuer" },
+            { label: "Date", field: "date" },
+          ],
+          emptyObj: { title: "", issuer: "", date: "" },
+        },
+        {
+          label: "Languages",
+          sectionName: "languages",
+          fields: [
+            { label: "Language", field: "name" },
+            { label: "Proficiency", field: "proficiency" },
+          ],
+          emptyObj: { name: "", proficiency: "" },
+        },
+        {
+          label: "Volunteer Work",
+          sectionName: "volunteerWork",
+          fields: [
+            { label: "Organization", field: "organization" },
+            { label: "Role", field: "role" },
+            { label: "Description", field: "description" },
+            { label: "From", field: "from" },
+            { label: "To", field: "to" },
+          ],
+          emptyObj: {
+            organization: "",
+            role: "",
+            description: "",
+            from: "",
+            to: "",
+          },
+        },
+        {
+          label: "Publications/Speaking Engagements",
+          sectionName: "publications",
+          fields: [
+            { label: "Title", field: "title" },
+            { label: "Description", field: "description" },
+            { label: "Date", field: "date" },
+          ],
+          emptyObj: { title: "", description: "", date: "" },
+        },
+        {
+          label: "References",
+          sectionName: "references",
+          fields: [
+            { label: "Name", field: "name" },
+            { label: "Relationship", field: "relationship" },
+            { label: "Email", field: "email" },
+            { label: "Phone", field: "phone" },
+          ],
+          emptyObj: { name: "", relationship: "", email: "", phone: "" },
+        },
+      ].map(({ label, sectionName, fields, emptyObj }) => (
+        <div className="mb-6" key={sectionName}>
+          <h2 className="text-xl font-semibold mb-4">{label}</h2>
+          {formData[sectionName as keyof CVFormData].map(
+            (item: any, index: number) => (
+              <div key={index} className="mb-4 border p-4">
+                {fields.map(({ label, field }) => (
+                  <div className="mb-2" key={field}>
+                    <Label>{label}</Label>
+                    <Input
+                      value={item[field]}
+                      onChange={(e) =>
+                        handleInputChange(e, index, sectionName, field)
+                      }
+                      placeholder={label}
+                    />
+                  </div>
+                ))}
+                <Button
+                  variant="destructive"
+                  onClick={() => removeSection(sectionName, index)}
+                >
+                  Remove {label}
+                </Button>
+              </div>
+            )
           )}
-        />
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a verified email to display" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="m@example.com">m@example.com</SelectItem>
-                  <SelectItem value="m@google.com">m@google.com</SelectItem>
-                  <SelectItem value="m@support.com">m@support.com</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormDescription>
-                You can manage verified email addresses in your{" "}
-                <Link href="/examples/forms">email settings</Link>.
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="bio"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Bio</FormLabel>
-              <FormControl>
-                <Textarea
-                  placeholder="Tell us a little bit about yourself"
-                  className="resize-none"
-                  {...field}
-                />
-              </FormControl>
-              <FormDescription>
-                You can <span>@mention</span> other users and organizations to
-                link to them.
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <div>
-          {fields.map((field, index) => (
-            <FormField
-              control={form.control}
-              key={field.id}
-              name={`urls.${index}.value`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className={cn(index !== 0 && "sr-only")}>
-                    URLs
-                  </FormLabel>
-                  <FormDescription className={cn(index !== 0 && "sr-only")}>
-                    Add links to your website, blog, or social media profiles.
-                  </FormDescription>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          ))}
           <Button
-            type="button"
             variant="outline"
-            size="sm"
-            className="mt-2"
-            onClick={() => append({ value: "" })}
+            onClick={() => addSection(sectionName, emptyObj)}
           >
-            Add URL
+            Add {label}
           </Button>
         </div>
-        <Button type="submit">Update profile</Button>
-      </form>
-    </Form>
+      ))}
+
+      {/* Submit */}
+      <div className="text-center">
+        <Button type="submit">Submit</Button>
+      </div>
+    </form>
   );
 }
